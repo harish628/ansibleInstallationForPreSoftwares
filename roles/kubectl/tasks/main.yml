@@ -1,0 +1,26 @@
+---
+- name: Download kubectl binary
+  ansible.builtin.get_url:
+    url: https://dl.k8s.io/release/stable.txt
+    dest: /tmp/kubectl-version
+    mode: '0644'
+
+- name: Read kubectl version
+  ansible.builtin.slurp:
+    src: /tmp/kubectl-version
+  register: kubectl_version_file
+
+- name: Download kubectl
+  ansible.builtin.get_url:
+    url: "https://dl.k8s.io/release/{{ kubectl_version_file.content | b64decode | trim }}/bin/linux/amd64/kubectl"
+    dest: /usr/local/bin/kubectl
+    mode: '0755'
+
+- name: Verify kubectl installation
+  ansible.builtin.command: kubectl version --client
+  register: kubectl_version
+  changed_when: false
+
+- name: Display kubectl version
+  ansible.builtin.debug:
+    msg: "{{ kubectl_version.stdout }}"
